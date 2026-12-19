@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ёлка-адвент 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0b1026 0%, #1a2350 60%, #2a3a6e 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow-x: hidden;
+    color: #fff;
+  }
+
+  header {
+    text-align: center;
+    padding: 24px 16px 8px;
+  }
+  header h1 {
+    font-size: clamp(22px, 4vw, 36px);
+    text-shadow: 0 0 12px rgba(255, 220, 120, .6);
+  }
+  header p { opacity: .75; margin-top: 6px; font-size: 15px; }
+
+  .progress {
+    text-align: center;
+    margin: 10px 0 4px;
+    font-size: 15px;
+    letter-spacing: .5px;
+  }
+  .progress b { color: #ffd76e; }
+
+  .reset-btn {
+    display: block;
+    margin: 6px auto 0;
+    background: rgba(255,255,255,.08);
+    color: #cfd8ff;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .reset-btn:hover { background: rgba(255,255,255,.18); }
+
+  /* ===== Ёлка ===== */
+  .scene {
+    position: relative;
+    max-width: 560px;
+    height: 640px;
+    margin: 16px auto 40px;
+  }
+
+  .star {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    font-size: 52px;
+    line-height: 1;
+    filter: drop-shadow(0 0 14px rgba(255, 210, 90, .9));
+    animation: pulse 2.4s ease-in-out infinite;
+    z-index: 1;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50%      { transform: translateX(-50%) scale(1.15); }
+  }
+
+  .tree {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 500px;
+  }
+  /* ярусы — треугольники без нижней стороны */
+  .tier {
+    position: absolute;
+    left: 50%;
+    width: 0; height: 0;
+    border-style: solid;
+    border-color: transparent transparent #1e7a46 transparent;
+  }
+  .tier1 { top: 0;    transform: translateX(-50%);
+           border-width: 0 70px 105px 70px; }
+  .tier2 { top: 75px; transform: translateX(-50%);
+           border-width: 0 100px 130px 100px; }
+  .tier3 { top: 165px; transform: translateX(-50%);
+           border-width: 0 135px 150px 135px; }
+  .tier4 { top: 265px; transform: translateX(-50%);
+           border-width: 0 170px 170px 170px; }
+
+  .trunk {
+    position: absolute;
+    top: 425px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 46px;
+    height: 60px;
+    background: #6b4423;
+    border-radius: 4px;
+  }
+
+  .snow-ground {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 420px;
+    height: 26px;
+    background: #eef4ff;
+    border-radius: 50%;
+    filter: blur(1px);
+  }
+
+  /* ===== Шарики ===== */
+  .bauble {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: transform .2s, box-shadow .2s, filter .2s;
+    box-shadow: inset -6px -8px 12px rgba(0,0,0,.35),
+                0 4px 10px rgba(0,0,0,.35);
+    z-index: 3;
+  }
+  .bauble::before {           /* петелька */
+    content: '';
+    position: absolute;
+    top: -9px; left: 50%;
+    transform: translateX(-50%);
+    width: 6px; height: 10px;
+    background: #d9b45c;
+    border-radius: 3px;
+  }
+  .bauble .num {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.5);
+    pointer-events: none;
+  }
+
+  .bauble:hover:not(:disabled) {
+    transform: translate(-50%, -50%) scale(1.18);
+    filter: brightness(1.2);
+    z-index: 5;
+  }
+
+  /* блокировка будущих дней */
+  .bauble:disabled {
+    cursor: not-allowed;
+    filter: grayscale(.85) brightness(.55);
+  }
+
+  /* выполненные */
+  .bauble.done {
+    filter: brightness(1.25);
+    box-shadow: inset -6px -8px 12px rgba(0,0,0,.25),
+                0 0 14px 4px rgba(255, 235, 150, .75);
+  }
+  .bauble.done::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+    text-shadow: 0 0 4px rgba(0,0,0,.8);
+  }
+
+  /* цвета */
+  .c-red   { background: radial-gradient(circle at 32% 30%, #ff8a8a, #d3273b 70%); }
+  .c-gold  { background: radial-gradient(circle at 32% 30%, #ffe9a0, #d8a012 70%); }
+  .c-blue  { background: radial-gradient(circle at 32% 30%, #8ec5ff, #1f5fd0 70%); }
+  .c-green { background: radial-gradient(circle at 32% 30%, #a4f0b6, #1d8a3e 70%); }
+  .c-violet{ background: radial-gradient(circle at 32% 30%, #d3aaff, #6d28b5 70%); }
+  .c-orange{ background: radial-gradient(circle at 32% 30%, #ffc08a, #e06a10 70%); }
+
+  /* ===== Снег ===== */
+  .flake {
+    position: fixed;
+    top: -20px;
+    color: #fff;
+    opacity: .8;
+    pointer-events: none;
+    z-index: 0;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) translateX(30px) rotate(360deg); }
+  }
+
+  /* ===== Модальное окно ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 20, .72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: linear-gradient(160deg, #22306b, #101a3d);
+    border: 2px solid #ffd76e;
+    border-radius: 18px;
+    max-width: 420px;
+    width: 100%;
+    padding: 26px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255, 215, 110, .35);
+    animation: pop .25s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(.85); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .modal .emoji { font-size: 52px; }
+  .modal h2 { margin: 10px 0 4px; color: #ffd76e; }
+  .modal h2 span { font-size: 14px; color: #cfd8ff; display: block; margin-top: 2px; }
+  .modal p { margin: 12px 0 20px; line-height: 1.5; }
+
+  .modal button {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 6px;
+    transition: transform .15s;
+  }
+  .modal button:hover { transform: translateY(-2px); }
+  .btn-done { background: #2fae5f; color: #fff; }
+  .btn-close{ background: rgba(255,255,255,.12); color: #e7ecff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 Ёлка-адвент</h1>
+  <p>Открывайте по одному шарику в день — до самого Нового года!</p>
+</header>
+
+<div class="progress">Выполнено: <b id="doneCount">0</b> из 24</div>
+<button class="reset-btn" id="resetBtn">Начать заново</button>
+
+<div class="scene">
+  <div class="star">⭐</div>
+  <div class="tree">
+    <div class="tier tier1"></div>
+    <div class="tier tier2"></div>
+    <div class="tier tier3"></div>
+    <div class="tier tier4"></div>
+    <div class="trunk"></div>
+  </div>
+  <div class="snow-ground"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="emoji" id="mEmoji">🎁</div>
+    <h2 id="mTitle">Задание <span id="mDay"></span></h2>
+    <p id="mText">Текст задания</p>
+    <button class="btn-done" id="doneBtn">Выполнено!</button>
+    <button class="btn-close" id="closeBtn">Закрыть</button>
+  </div>
+</div>
+
+<script>
+/* ============ ЗАДАНИЯ: меняйте под себя ============ */
+const TASKS = [
+  { emoji: '🍪', title: 'Испеки печенье',      text: 'Испеки имбирное печенье и угости семью.' },
+  { emoji: '💌', title: 'Тёплое письмо',       text: 'Напиши письмо другу или бабушке от руки.' },
+  { emoji: '🎬', title: 'Кино-вечер',          text: 'Посмотри новогодний фильм всей семьёй.' },
+  { emoji: '🕯️', title: 'Уютный вечер',       text: 'Зажги свечи, выключи телефон и отдохни.' },
+  { emoji: '☕', title: 'Какао-пауза',         text: 'Приготовь какао с маршмеллоу и выпей медленно.' },
+  { emoji: '🎶', title: 'Музыка',              text: 'Включи любимый новогодний плейлист.' },
+  { emoji: '🎁', title: 'Сюрприз',             text: 'Сделай маленький подарок кому-то без повода.' },
+  { emoji: '🚶', title: 'Зимняя прогулка',     text: 'Прогуляйся вечером и посмотри на огни города.' },
+  { emoji: '📚', title: 'Уютное чтение',       text: 'Прочитай главу книги под пледом.' },
+  { emoji: '🖼️', title: 'Фотография',         text: 'Распечатай лучший снимок года и поставь в рамку.' },
+  { emoji: '🎲', title: 'Настолки',            text: 'Устрой вечер настольных игр.' },
+  { emoji: '🧤', title: 'Доброе дело',         text: 'Помоги соседу или подари вещи на благотворительность.' },
+  { emoji: '✂️', title: 'Поделка',             text: 'Сделай открытку или украшение своими руками.' },
+  { emoji: '📞', title: 'Голос старого друга', text: 'Позвони человеку, с которым давно не говорил(а).' },
+  { emoji: '🍫', title: 'Вкусняшка',           text: 'Купи себе маленькое удовольствие и ешь без чувства вины.' },
+  { emoji: '❄️', title: 'Снежная забава',      text: 'Слепи снеговика или поиграй в снежки.' },
+  { emoji: '📷', title: 'Семейное фото',       text: 'Сделайте общее фото в новогодних нарядах.' },
+  { emoji: '🧘', title: 'День бережности',     text: 'Ложись спать на час раньше и без гаджетов.' },
+  { emoji: '🍵', title: 'Чаепитие',            text: 'Заварите вкусный чай и поговорите о планах на год.' },
+  { emoji: '📝', title: 'Итоги года',          text: 'Запиши 3 главные победы этого года.' },
+  { emoji: '🌟', title: 'Желание',             text: 'Загадай желание, зажигая гирлянду.' },
+  { emoji: '💃', title: 'Танцы',               text: 'Включи музыку и потанцуй дома 10 минут.' },
+  { emoji: '🛁', title: 'Спа-вечер',           text: 'Устрой тёплую ванну и вечер заботы о себе.' },
+  { emoji: '🥂', title: 'Канун праздника',     text: 'Подведите итоги года всей семьёй: что было лучшего?' }
+];
+
+/* ============ ПОЗИЦИИ ШАРИКОВ на ёлке [x, y] в % ============ */
+const POSITIONS = [
+  [50, 10], [38, 18], [60, 18], [46, 26], [58, 30],
+  [34, 30], [64, 36], [44, 38], [54, 42], [28, 40],
+  [40, 46], [60, 46], [48, 52], [34, 54], [66, 52],
+  [24, 52], [56, 58], [44, 62], [66, 62], [32, 64],
+  [52, 66], [24, 68], [40, 72], [62, 72]
+];
+const COLORS = ['c-red','c-gold','c-blue','c-green','c-violet','c-orange'];
+
+/* ============ Логика ============ */
+const STORAGE_KEY = 'advent-tree-progress';
+let done = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+const tree = document.querySelector('.tree');
+const overlay = document.getElementById('overlay');
+const now = new Date();
+let currentDay = 0;
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); updateCount(); }
+
+function updateCount() {
+  document.getElementById('doneCount').textContent = done.size;
+}
+
+function createBaubles() {
+  POSITIONS.forEach(([x, y], i) => {
+    const day = i + 1;
+    const b = document.createElement('button');
+    b.className = 'bauble ' + COLORS[i % COLORS.length];
+    b.style.left = x + '%';
+    b.style.top = y + '%';
+    b.textContent = day;
+    b.setAttribute('aria-label', 'Шарик ' + day);
+
+    /* шарик активен, если его день уже наступил (декабрь, 1–24) */
+    const decemberDay = (now.getMonth() === 11) ? now.getDate() : 0;
+    if (day > decemberDay) b.disabled = true;
+    if (done.has(day)) b.classList.add('done');
+
+    b.addEventListener('click', () => openModal(day));
+    tree.appendChild(b);
+  });
+}
+
+function openModal(day) {
+  currentDay = day;
+  const t = TASKS[day - 1];
+  document.getElementById('mEmoji').textContent = t.emoji;
+  document.getElementById('mTitle').firstChild.textContent = t.title;
+  document.getElementById('mDay').textContent = '— день ' + day + ' декабря';
+  document.getElementById('mText').textContent = t.text;
+  const doneBtn = document.getElementById('doneBtn');
+  doneBtn.style.display = done.has(day) ? 'none' : '';
+  overlay.classList.add('open');
+}
+
+document.getElementById('doneBtn').addEventListener('click', () => {
+  done.add(currentDay);
+  save();
+  const b = tree.querySelector('.bauble[aria-label="Шарик ' + currentDay + '"]');
+  if (b) b.classList.add('done');
+  close();
+});
+document.getElementById('closeBtn').addEventListener('click', close);
+overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+function close() { overlay.classList.remove('open'); }
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Сбросить весь прогресс?')) return;
+  done.clear();
+  save();
+  document.querySelectorAll('.bauble.done').forEach(b => b.classList.remove('done'));
+});
+
+/* Снег */
+function makeSnow(n) {
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = '❄';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = 10 + Math.random() * 16 + 'px';
+    f.style.animationDuration = 6 + Math.random() * 8 + 's';
+    f.style.animationDelay = -Math.random() * 10 + 's';
+    document.body.appendChild(f);
+  }
+}
+
+createBaubles();
+updateCount();
+makeSnow(40);
+</script>
+</body>
+</html>
